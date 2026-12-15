@@ -1,4 +1,4 @@
-/* Touch, Viewport, Popup Dismiss & External Storage Helper for Twine 2 Android */
+/* Touch, Viewport, Popup Close Button & External Storage Helper for Twine 2 Android */
 (function () {
   function enforceViewport() {
     let meta = document.querySelector('meta[name="viewport"]');
@@ -10,15 +10,62 @@
     meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
   }
 
-  // Close Go To / Rename / Tags popups when tapping empty grid space
-  function enableTapOutsideToClosePopups() {
+  function dismissAllPopups(forceHideEl) {
+    const esc = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true });
+    if (document.activeElement) document.activeElement.dispatchEvent(esc);
+    document.dispatchEvent(esc);
+    window.dispatchEvent(esc);
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    // Fallback: if Twine still leaves the popup visible, hide it so it never gets stuck
+    if (forceHideEl) {
+      setTimeout(() => {
+        if (document.body.contains(forceHideEl)) {
+          forceHideEl.style.display = 'none';
+        }
+      }, 80);
+    }
+  }
+
+  // Inject a visible X close button onto any floating popup (Go To, Rename, Tags, etc.)
+  function attachPopupCloseButtons() {
+    const popups = document.querySelectorAll(
+      '[data-popper-placement], .card-button-card, .menu-card, .card:not(.passage-card):not(.story-card)'
+    );
+    popups.forEach((popup) => {
+      if (popup.querySelector('.twine-mobile-close-btn')) return;
+      if (popup.closest('.story-list-route') && !popup.closest('[role="dialog"]')) return;
+
+      popup.style.position = popup.style.position || 'relative';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'twine-mobile-close-btn';
+      btn.textContent = '✕';
+      btn.style.cssText =
+        'position:absolute;top:6px;right:6px;z-index:99999;width:30px;height:30px;' +
+        'border:none;border-radius:50%;background:#444;color:#fff;font-size:15px;' +
+        'line-height:30px;text-align:center;padding:0;cursor:pointer;';
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        dismissAllPopups(popup);
+      });
+      popup.appendChild(btn);
+    });
+  }
+
+  function enablePopupHelpers() {
+    const observer = new MutationObserver(() => attachPopupCloseButtons());
+    observer.observe(document.body, { childList: true, subtree: true });
+
     document.addEventListener('touchstart', function (e) {
       const target = e.target;
-      if (target.closest('.card-button-card, .menu-card, [role="dialog"], .dialog-card, .top-bar, .route-toolbar, [role="tablist"], [role="tabpanel"]')) {
+      if (target.closest('[data-popper-placement], .card-button-card, .menu-card, [role="dialog"], .dialog-card, .top-bar, .route-toolbar, [role="tablist"], [role="tabpanel"]')) {
         return;
       }
-      if (document.querySelector('.card-button-card, .menu-card')) {
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+      if (document.querySelector('[data-popper-placement], .card-button-card, .menu-card')) {
+        dismissAllPopups(null);
       }
     }, { passive: true });
   }
@@ -33,7 +80,7 @@
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
       const target = e.target;
-      if (target.closest('[role="dialog"], .dialog-card, .card-button-card, textarea, input, button, .CodeMirror, .cm-editor')) {
+      if (target.closest('[data-popper-placement], [role="dialog"], .dialog-card, .card-button-card, textarea, input, button, .CodeMirror, .cm-editor')) {
         return;
       }
       const mapContainer = target.closest('.story-map, main, [data-testid="story-map"]');
@@ -148,7 +195,7 @@
 
   function init() {
     enforceViewport();
-    enableTapOutsideToClosePopups();
+    enablePopupHelpers();
     enableTouchMapNavigation();
     enableDoubleTapPassage();
     enableMainStorageTwineFolder();
