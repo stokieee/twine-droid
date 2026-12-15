@@ -28,55 +28,68 @@ html, body {
   flex-direction: column !important;
 }
 
-/* Keep top menu bar always on top and horizontally scrollable */
-.route-toolbar,
+/* Force ALL top toolbars, tabs, and action button rows to wrap onto visible lines */
+nav,
+header,
 [role="tablist"],
+[role="toolbar"],
+.route-toolbar,
 .top-bar,
-.menu-bar {
+.menu-bar,
+.button-bar {
   position: relative !important;
   z-index: 10000 !important;
   display: flex !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  width: 100vw !important;
   max-width: 100vw !important;
+  height: auto !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Make toolbar buttons slightly more compact so more fit per row */
+nav button,
+header button,
+[role="tablist"] button,
+[role="tablist"] [role="tab"],
+[role="toolbar"] button,
+.route-toolbar button {
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
   flex-shrink: 0 !important;
 }
 
-.route-toolbar::-webkit-scrollbar,
-[role="tablist"]::-webkit-scrollbar {
-  display: none;
+/* Allow the main story list / canvas area below the toolbars to scroll vertically */
+main,
+.story-list,
+.route-content {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Thumb-friendly controls */
-button,
-[role="button"],
-select,
-input[type="text"],
-input[type="search"] {
-  min-height: 40px !important;
-  font-size: 14px !important;
-}
-
-/* Fix dialogs & modals (Preferences, Story Formats, Passage Editor) on mobile */
+/* Fix dialogs, modals & confirmation popups on mobile */
 @media (max-width: 900px) {
   .dialog-card,
   [role="dialog"],
   .passage-edit-modal,
   .modal-dialog {
     position: fixed !important;
-    top: 96px !important; /* Starts cleanly BELOW Twine's 2-row top toolbar */
+    top: 130px !important; /* Starts cleanly below wrapped toolbars */
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
     width: 100vw !important;
-    height: calc(100% - 96px) !important;
+    height: calc(100% - 130px) !important;
     max-width: 100vw !important;
-    max-height: calc(100% - 96px) !important;
+    max-height: calc(100% - 130px) !important;
     margin: 0 !important;
-    padding: 12px !important;
+    padding: 16px !important;
     border-radius: 12px 12px 0 0 !important;
     z-index: 9000 !important;
     overflow-y: auto !important;
@@ -84,18 +97,14 @@ input[type="search"] {
     box-sizing: border-box !important;
   }
 
-  /* Prevent horizontal clipping inside Preferences and settings forms */
   .dialog-card *,
   [role="dialog"] * {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
 
-  /* Stack 2-column form rows vertically on narrow phone screens */
   .dialog-card form,
-  [role="dialog"] form,
-  .dialog-card .form-grid,
-  [role="dialog"] .form-grid {
+  [role="dialog"] form {
     display: flex !important;
     flex-direction: column !important;
     gap: 10px !important;
@@ -111,7 +120,6 @@ input[type="search"] {
     line-height: 1.5 !important;
   }
 
-  /* Enlarge passage cards on the story map for easier tapping */
   .passage-card {
     min-width: 120px !important;
     min-height: 120px !important;
