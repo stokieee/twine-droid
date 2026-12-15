@@ -43,7 +43,7 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
           npx cap init "Twine" "com.twinejs.android" --web-dir="dist/web"
           npx cap add android
           npx cap sync android
