@@ -48,45 +48,38 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Enable Full-Screen Immersive Mode (Hide Status Bar)
+      - name: Configure Native System Bar Insets
         run: |
-          MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java")
+          MAIN_ACTIVITY="android/app/src/main/java/com/twinejs/android/MainActivity.java"
           cat << 'EOF' > "$MAIN_ACTIVITY"
           package com.twinejs.android;
 
           import android.os.Bundle;
           import android.view.View;
-          import android.view.WindowManager;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
-          import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  hideSystemBars();
-              }
-
-              @Override
-              public void onWindowFocusChanged(boolean hasFocus) {
-                  super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) {
-                      hideSystemBars();
-                  }
-              }
-
-              private void hideSystemBars() {
                   WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-                  if (controller != null) {
-                      controller.hide(WindowInsetsCompat.Type.statusBars());
-                      controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                  }
+                  View rootView = findViewById(android.R.id.content);
+                  ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                      Insets insets = windowInsets.getInsets(
+                          WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+                      );
+                      v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                      return WindowInsetsCompat.CONSUMED;
+                  });
               }
           }
           EOF
+          sed -i 's|--safe-top: max(env(safe-area-inset-top, 0px), 32px);|--safe-top: 0px;|g' android/app/src/main/assets/public/mobile.css
+          sed -i 's|--safe-bottom: max(env(safe-area-inset-bottom, 0px), 48px);|--safe-bottom: 0px;|g' android/app/src/main/assets/public/mobile.css
 
       - name: Decode Keystore & Configure Signing
         env:
