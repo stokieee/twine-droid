@@ -8,7 +8,9 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Keep both toolbar rows at normal height and smoothly swipeable left/right */
+/* Make BOTH the very top bar AND the second button bar smoothly swipeable left/right */
+.top-bar,
+.route-toolbar,
 [role="tablist"],
 [role="tabpanel"] {
   display: flex !important;
@@ -18,31 +20,71 @@ html, body {
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none !important;
   max-width: 100vw !important;
+  box-sizing: border-box !important;
 }
 
+.top-bar::-webkit-scrollbar,
+.route-toolbar::-webkit-scrollbar,
 [role="tablist"]::-webkit-scrollbar,
 [role="tabpanel"]::-webkit-scrollbar {
   display: none !important;
 }
 
+.top-bar > *,
+.route-toolbar > *,
 [role="tablist"] > *,
 [role="tabpanel"] > * {
   flex-shrink: 0 !important;
   white-space: nowrap !important;
 }
 
-/* Keep dialogs & forms inside the phone screen width without overlapping the 2-row toolbar */
+/* Force ALL popups (Go To, Rename, Tags, Delete, Preferences) to fit 100% inside screen width */
 @media (max-width: 900px) {
+  .card-button-card,
+  .menu-card,
   .dialog-card,
   [role="dialog"] {
+    position: fixed !important;
+    top: 100px !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: calc(100vw - 16px) !important;
     max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 116px) !important;
+    transform: none !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     box-sizing: border-box !important;
+    z-index: 9500 !important;
   }
 
+  /* Stack labels, text boxes, and buttons cleanly inside every popup so nothing clips right */
+  .card-button-card *,
+  .menu-card *,
   .dialog-card *,
   [role="dialog"] * {
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+
+  .card-button-card form,
+  .card-button-card .card-content,
+  .card-button-card .text-input,
+  .dialog-card form,
+  [role="dialog"] form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .card-button-card input,
+  .dialog-card input,
+  [role="dialog"] input {
+    width: 100% !important;
+    min-height: 38px !important;
+    font-size: 16px !important;
   }
 
   .CodeMirror,
