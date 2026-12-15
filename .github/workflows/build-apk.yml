@@ -34,10 +34,20 @@ jobs:
           npm ci
           npm run build
 
+      - name: Inject Mobile UI & Touch Patch
+        run: |
+          WEB_DIR="build"
+          if [ -d "dist" ]; then WEB_DIR="dist"; fi
+          echo "Detected web build folder: $WEB_DIR"
+          cp android-patch/mobile.css "$WEB_DIR/mobile.css"
+          cp android-patch/touch-fix.js "$WEB_DIR/touch-fix.js"
+          sed -i 's|</head>|<link rel="stylesheet" href="./mobile.css"><script src="./touch-fix.js" defer></script></head>|g' "$WEB_DIR/index.html"
+          echo "WEB_DIR=$WEB_DIR" >> $GITHUB_ENV
+
       - name: Initialize Capacitor Android project
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Twine" "com.twinejs.android" --web-dir=build
+          npx cap init "Twine" "com.twinejs.android" --web-dir="$WEB_DIR"
           npx cap add android
           npx cap sync android
 
