@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: 'Release version name (e.g., v1.0.1)'
+        description: 'Release version name (e.g., v1.0.2)'
         required: true
-        default: 'v1.0.1'
+        default: 'v1.0.2'
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
 
       - name: Initialize Capacitor Android project
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
           npx cap init "Twine" "com.twinejs.android" --web-dir="dist/web"
           npx cap add android
           npx cap sync android
