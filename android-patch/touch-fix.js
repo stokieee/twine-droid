@@ -1,4 +1,4 @@
-/* Touch, Viewport & External Storage (/storage/emulated/0/Twine) Helper for Twine 2 Android */
+/* Touch, Dynamic Toolbar Offset & External Storage Helper for Twine 2 Android */
 (function () {
   function enforceViewport() {
     let meta = document.querySelector('meta[name="viewport"]');
@@ -8,6 +8,60 @@
       document.head.appendChild(meta);
     }
     meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  }
+
+  // Dynamically measure the wrapped top toolbar height and push content & popups below it
+  function syncToolbarOffset() {
+    const toolbar = document.querySelector('.route-toolbar');
+    const toolbarHeight = toolbar ? Math.ceil(toolbar.getBoundingClientRect().height) : 135;
+    document.documentElement.style.setProperty('--twine-toolbar-h', toolbarHeight + 'px');
+
+    // Push any fixed/absolute route container below the toolbar
+    const root = document.getElementById('root');
+    if (root) {
+      Array.from(root.children).forEach((child) => {
+        if (child !== toolbar && !child.classList.contains('route-toolbar')) {
+          child.style.position = 'fixed';
+          child.style.top = toolbarHeight + 'px';
+          child.style.bottom = '0px';
+          child.style.left = '0px';
+          child.style.right = '0px';
+          child.style.height = 'calc(100% - ' + toolbarHeight + 'px)';
+          child.style.overflow = 'auto';
+        }
+      });
+    }
+
+    // Push all open dialogs, Go To boxes, Rename popups, and Passage Editors below the toolbar
+    const popups = document.querySelectorAll(
+      '[role="dialog"], .dialog-card, .card, .modal-dialog, .passage-edit-dialog, .go-to-dialog'
+    );
+    popups.forEach((el) => {
+      // Skip story cards in the main list and passage cards on the map
+      if (el.closest('.story-list-route') && !el.closest('[role="dialog"]')) return;
+      if (el.classList.contains('passage-card')) return;
+
+      const rect = el.getBoundingClientRect();
+      if (rect.top < toolbarHeight) {
+        el.style.position = 'fixed';
+        el.style.top = (toolbarHeight + 4) + 'px';
+        el.style.left = '8px';
+        el.style.right = '8px';
+        el.style.width = 'calc(100vw - 16px)';
+        el.style.maxWidth = 'calc(100vw - 16px)';
+        el.style.maxHeight = 'calc(100% - ' + (toolbarHeight + 12) + 'px)';
+        el.style.zIndex = '9500';
+        el.style.overflowY = 'auto';
+      }
+    });
+  }
+
+  function startLayoutObserver() {
+    syncToolbarOffset();
+    const observer = new MutationObserver(() => syncToolbarOffset());
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    window.addEventListener('resize', syncToolbarOffset);
+    setInterval(syncToolbarOffset, 400);
   }
 
   function enableTouchMapNavigation() {
@@ -72,7 +126,6 @@
     }, { passive: false });
   }
 
-  // Save exported HTML stories directly to /storage/emulated/0/Twine/
   function enableMainStorageTwineFolder() {
     const origClick = HTMLAnchorElement.prototype.click;
 
@@ -115,7 +168,6 @@
     };
   }
 
-  // Rewrite relative media/... links in Play/Test popups to load from /storage/emulated/0/Twine/media/
   function enableMediaFolderBridge() {
     const origOpen = window.open;
     window.open = function () {
@@ -135,19 +187,18 @@
     };
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      enforceViewport();
-      enableTouchMapNavigation();
-      enableDoubleTapPassage();
-      enableMainStorageTwineFolder();
-      enableMediaFolderBridge();
-    });
-  } else {
+  function init() {
     enforceViewport();
+    startLayoutObserver();
     enableTouchMapNavigation();
     enableDoubleTapPassage();
     enableMainStorageTwineFolder();
     enableMediaFolderBridge();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
 })();
