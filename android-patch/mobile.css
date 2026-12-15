@@ -1,4 +1,10 @@
 /* Mobile & Touch Overrides for Twine 2 Android */
+/* Safe area buffer so top tabs are never trapped under Android's status bar */
+body {
+  padding-top: max(28px, env(safe-area-inset-top)) !important;
+  box-sizing: border-box !important;
+}
+
 html, body, #root {
   width: 100vw !important;
   height: 100dvh !important;
