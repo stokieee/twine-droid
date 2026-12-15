@@ -1,0 +1,26 @@
+name: Generate Signing Key
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore twine-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias twinekey \
+            -storepass twine123456 \
+            -keypass twine123456 \
+            -dname "CN=TwineAndroid, OU=Dev, O=Personal, L=Unknown, S=Unknown, C=US"
+          base64 -w 0 twine-release.jks > keystore-base64.txt
+
+      - name: Upload Keystore Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-signing-key
+          path: |
+            twine-release.jks
+            keystore-base64.txt
