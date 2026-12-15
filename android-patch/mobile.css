@@ -1,0 +1,78 @@
+/* Mobile & Touch Overrides for Twine 2 Android */
+html, body, #root {
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Make top menu bars and tabs smoothly scrollable horizontally */
+.route-toolbar,
+[role="tablist"],
+.top-bar,
+.menu-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  max-width: 100vw !important;
+}
+
+.route-toolbar::-webkit-scrollbar,
+[role="tablist"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure all buttons and interactive controls meet 42px thumb target size */
+button,
+[role="button"],
+select,
+input[type="text"],
+input[type="search"] {
+  min-height: 42px !important;
+  font-size: 15px !important;
+}
+
+/* Force passage editor modals and dialogs to full screen on phones */
+@media (max-width: 900px) {
+  .dialog-card,
+  [role="dialog"],
+  .passage-edit-modal,
+  .modal-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Keep passage text editor visible above Android virtual keyboard */
+  .CodeMirror,
+  .cm-editor,
+  textarea {
+    flex: 1 1 auto !important;
+    min-height: 40dvh !important;
+    font-size: 16px !important; /* Prevents auto-zoom on focus */
+    line-height: 1.5 !important;
+  }
+
+  /* Enlarge passage cards on the story map for easier tapping */
+  .passage-card {
+    min-width: 120px !important;
+    min-height: 120px !important;
+    touch-action: none;
+  }
+}
