@@ -1,4 +1,4 @@
-/* Touch, Viewport & External Storage Helper for Twine 2 Android */
+/* Touch, Viewport, Popup Dismiss & External Storage Helper for Twine 2 Android */
 (function () {
   function enforceViewport() {
     let meta = document.querySelector('meta[name="viewport"]');
@@ -8,6 +8,19 @@
       document.head.appendChild(meta);
     }
     meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  }
+
+  // Close Go To / Rename / Tags popups when tapping empty grid space
+  function enableTapOutsideToClosePopups() {
+    document.addEventListener('touchstart', function (e) {
+      const target = e.target;
+      if (target.closest('.card-button-card, .menu-card, [role="dialog"], .dialog-card, .top-bar, .route-toolbar, [role="tablist"], [role="tabpanel"]')) {
+        return;
+      }
+      if (document.querySelector('.card-button-card, .menu-card')) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+      }
+    }, { passive: true });
   }
 
   function enableTouchMapNavigation() {
@@ -20,7 +33,7 @@
     document.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
       const target = e.target;
-      if (target.closest('[role="dialog"], .dialog-card, textarea, input, button, .CodeMirror, .cm-editor')) {
+      if (target.closest('[role="dialog"], .dialog-card, .card-button-card, textarea, input, button, .CodeMirror, .cm-editor')) {
         return;
       }
       const mapContainer = target.closest('.story-map, main, [data-testid="story-map"]');
@@ -135,6 +148,7 @@
 
   function init() {
     enforceViewport();
+    enableTapOutsideToClosePopups();
     enableTouchMapNavigation();
     enableDoubleTapPassage();
     enableMainStorageTwineFolder();
